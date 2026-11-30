@@ -435,7 +435,9 @@
     async function saveProfileToCloud() {
       if (!db) throw new Error("DB未接続");
       userProfile.userId = currentUserId;
-      await db.collection("profiles").doc(currentUserId).set(userProfile);
+      // 厳密にプレーンデータ化して保存
+      const cleanProfile = JSON.parse(JSON.stringify(userProfile));
+      await db.collection("profiles").doc(currentUserId).set(cleanProfile);
     }
 
     function createNewProfilePrompt() {
@@ -675,8 +677,9 @@
 
     async function saveMasterData() {
       try {
-        // データのクレンジング（不正なオブジェクトや未定義要素を除外して綺麗なプレーンオブジェクトにする）
+        // ★ここで確実にJSONシリアライズ・デシリアライズして不正なオブジェクト（HTML要素やundefinedなど）を完全に排除する
         const cleanTrees = JSON.parse(JSON.stringify(masterTrees));
+        
         await db.collection("system").doc("globalMaster").set({
           trees: cleanTrees,
           devPass: devPassword
