@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HEKI DIGITAL BUSINESS CARD</title>
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -16,7 +17,6 @@
       --accent: #2563eb;
       --border-color: #e5e7eb;
       --shadow-glow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      --grid-color: rgba(0, 0, 0, 0.02);
     }
     body.mode-normal {
       --bg-color: #030a16;
@@ -26,7 +26,6 @@
       --accent: #00f3ff;
       --border-color: rgba(0, 243, 255, 0.4);
       --shadow-glow: 0 0 25px rgba(0, 243, 255, 0.35);
-      --grid-color: rgba(0, 243, 255, 0.06);
     }
     body.mode-special {
       --bg-color: #0d0208;
@@ -36,7 +35,6 @@
       --accent: #ff0055;
       --border-color: rgba(255, 0, 85, 0.55);
       --shadow-glow: 0 0 30px rgba(255, 0, 85, 0.45);
-      --grid-color: rgba(255, 0, 85, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -51,7 +49,7 @@
     }
     .container {
       width: 100%;
-      max-width: 540px;
+      max-width: 580px;
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 14px;
@@ -84,7 +82,7 @@
       background: var(--card-bg);
       border: 1px solid var(--accent);
       border-radius: 8px;
-      width: 220px;
+      width: 240px;
       z-index: 200;
       display: none;
       box-shadow: 0 10px 25px rgba(0,0,0,0.3);
@@ -134,10 +132,26 @@
     .form-group input[type="text"], .form-group textarea, .form-group select {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: rgba(128,128,128,0.06); color: var(--text-main); font-size: 0.88rem;
     }
-    .tree-scroll-box { max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.03); }
-    .tree-root-block { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
-    .tree-root-title { font-size: 0.8rem; font-weight: bold; color: var(--accent); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-    .tree-tiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+    .tree-scroll-box { max-height: 320px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.03); }
+    
+    .master-node-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(128,128,128,0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .node-level-tag { font-size: 0.65rem; font-weight: bold; padding: 2px 4px; border-radius: 4px; background: #e5e7eb; color: #374151; }
+    .node-icon-preview { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; background: rgba(0,0,0,0.2); }
+    .node-name-input { flex: 1; padding: 4px 6px; font-size: 0.8rem; border: 1px solid var(--border-color); border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text-main); }
+    .mini-btn { padding: 4px 8px; font-size: 0.7rem; border-radius: 4px; border: 1px solid var(--border-color); background: rgba(128,128,128,0.1); color: var(--text-main); cursor: pointer; white-space: nowrap; }
+    .mini-btn:hover { background: var(--accent); color: #fff; }
+    .mini-btn.del { color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
+    .mini-btn.del:hover { background: #ef4444; color: #fff; }
+
     .tile-select-label { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; position: relative; text-align: center; }
     .tile-select-label input { position: absolute; top: 4px; right: 4px; accent-color: var(--accent); }
     .tile-select-label img { width: 36px; height: 36px; object-fit: contain; margin-bottom: 4px; border-radius: 4px; }
@@ -242,18 +256,34 @@
 
     <div id="panel-developer" class="panel-view">
       <button class="back-btn" onclick="switchPanel('panel-profile')">← 名刺に戻る</button>
-      <h2 style="font-size: 1rem; margin-bottom: 10px; color: var(--accent);">🛠️ DEVELOPER MASTER</h2>
+      <h2 style="font-size: 1rem; margin-bottom: 10px; color: var(--accent);">🛠️ DEVELOPER MASTER EDITOR</h2>
+      
+      <div class="form-group" style="background:rgba(128,128,128,0.04); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
+        <label class="field-label">DEVELOPERログインコード変更</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="dev-pass-input" value="dev123" style="flex:1;">
+          <button class="mini-btn" style="background:var(--accent); color:#fff; padding:6px 14px;" onclick="updateDevPassword()">更新</button>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label class="field-label">カテゴリ選択</label>
-        <select id="dev-category-select" onchange="renderDevTree()">
-          <option value="normalHeki">通常性癖</option>
-          <option value="specialHeki">特殊性癖</option>
-          <option value="hobbies">趣味</option>
-          <option value="targets">恋愛対象</option>
+        <label class="field-label">編集するカテゴリを選択</label>
+        <select id="dev-category-select" onchange="renderDevMasterTree()">
+          <option value="normalHeki">通常性癖ツリー</option>
+          <option value="specialHeki">特殊性癖ツリー</option>
+          <option value="hobbies">趣味ツリー</option>
+          <option value="targets">恋愛対象ツリー</option>
         </select>
       </div>
-      <div id="dev-tree-container" class="tree-scroll-box" style="max-height: 300px;"></div>
-      <button class="btn-action" style="background: #10b981; margin-top:10px;" onclick="saveMasterData()">⚡ マスター変更をクラウド同期</button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.75rem; font-weight:bold; color:var(--text-sub);">親・子・孫 3階層マスター＆アイコン管理</span>
+        <button class="mini-btn" style="background:var(--accent); color:#fff;" onclick="addRootCategory()">＋ 親カテゴリ追加</button>
+      </div>
+
+      <div id="dev-master-container" class="tree-scroll-box" style="max-height: 340px; margin-bottom:12px;"></div>
+
+      <button class="btn-action" style="background: #10b981;" onclick="saveMasterData()">⚡ マスター変更をクラウド同期</button>
     </div>
 
     <div id="panel-resonance" class="panel-view">
@@ -297,19 +327,32 @@
 
     const DEFAULT_MASTER = {
       targets: [
-        { name: "男性タイプ", children: [{ name: "正統派イケメン" }, { name: "塩顔系" }] },
-        { name: "女性タイプ", children: [{ name: "黒髪ロング" }, { name: "ギャル系" }] }
+        { name: "男性タイプ", icon: "", children: [{ name: "正統派イケメン", icon: "", children: [] }, { name: "塩顔系", icon: "", children: [] }] },
+        { name: "女性タイプ", icon: "", children: [{ name: "黒髪ロング", icon: "", children: [] }, { name: "ギャル系", icon: "", children: [] }] }
       ],
       normalHeki: [
-        { name: "部位フェチ", children: [{ name: "足裏・土踏まず" }, { name: "うなじ・首すじ" }] },
-        { name: "アイテム", children: [{ name: "黒縁メガネ" }, { name: "制服" }] }
+        { 
+          name: "部位・パーツフェチ", 
+          icon: "", 
+          children: [
+            { 
+              name: "脚・足元", 
+              icon: "", 
+              children: [
+                { name: "足裏・土踏まず", icon: "", children: [] },
+                { name: "太もも・絶対領域", icon: "", children: [] },
+                { name: "黒タイツ・ストッキング", icon: "", children: [] }
+              ] 
+            },
+            { name: "上半身・顔回り", icon: "", children: [{ name: "うなじ・首すじ", icon: "", children: [] }] }
+          ] 
+        }
       ],
       specialHeki: [
-        { name: "束縛・執着", children: [{ name: "スマホ・GPS監視" }, { name: "共依存関係" }] }
+        { name: "束縛・執着", icon: "", children: [{ name: "スマホ・GPS監視", icon: "", children: [] }, { name: "共依存関係", icon: "", children: [] }] }
       ],
       hobbies: [
-        { name: "ゲーム", children: [{ name: "VALORANT" }, { name: "Apex" }] },
-        { name: "サブカル", children: [{ name: "ボカロ・歌い手" }, { name: "アニメ鑑賞" }] }
+        { name: "ゲーム", icon: "", children: [{ name: "VALORANT", icon: "", children: [] }, { name: "Apex", icon: "", children: [] }] }
       ]
     };
 
@@ -317,25 +360,25 @@
 
     let currentUserId = "yoshida";
     let masterTrees = JSON.parse(JSON.stringify(DEFAULT_MASTER));
+    let devPassword = "dev123";
     let userProfile = {
       userId: "yoshida",
       keyNormal: "7777",
       keySpecial: "9999",
       keyAdmin: "admin",
-      name: "新規ユーザー",
-      age: "-",
-      gender: "-",
-      job: "-",
+      name: "吉田 陽志",
+      age: "22",
+      gender: "男性",
+      job: "クリエイター",
       avatarBase64: "",
-      targets: [],
-      hekiNormal: [],
-      hekiSpecial: [],
-      hobbies: [],
+      targets: ["正統派イケメン"],
+      hekiNormal: ["足裏・土踏まず"],
+      hekiSpecial: ["共依存関係"],
+      hobbies: ["VALORANT"],
       ngList: [],
       freeText: "HEKI デジタル名刺へようこそ。"
     };
 
-    let devPassword = "dev123";
     let tempAvatar = "";
     let currentMode = "simple";
 
@@ -344,13 +387,11 @@
       if (params.get('user')) {
         currentUserId = params.get('user');
       } else {
-        // ループ防止のため履歴書き換えのみでURLに付与
         const newUrl = window.location.pathname + "?user=yoshida";
         window.history.replaceState(null, "", newUrl);
         currentUserId = "yoshida";
       }
 
-      renderProfileView();
       await loadMasterFromCloud();
       await loadProfileFromCloud(currentUserId);
       renderProfileView();
@@ -366,9 +407,14 @@
       try {
         const doc = await db.collection("system").doc("globalMaster").get();
         if (doc.exists) {
-          masterTrees = doc.data();
+          const data = doc.data();
+          if (data.trees) masterTrees = data.trees;
+          if (data.devPass) {
+            devPassword = data.devPass;
+            document.getElementById('dev-pass-input').value = devPassword;
+          }
         } else {
-          await db.collection("system").doc("globalMaster").set(DEFAULT_MASTER);
+          await db.collection("system").doc("globalMaster").set({ trees: DEFAULT_MASTER, devPass: "dev123" });
         }
       } catch(e) { console.log("Master load err", e); }
     }
@@ -383,10 +429,7 @@
           userProfile.userId = userId;
           userProfile.name = `ユーザー (${userId})`;
         }
-      } catch(e) {
-        console.log("Profile load err", e);
-        document.getElementById('p-free').textContent = "⚠️ クラウド接続エラー：Firebaseのルール設定を確認してください。";
-      }
+      } catch(e) { console.log("Profile load err", e); }
     }
 
     async function saveProfileToCloud() {
@@ -412,7 +455,10 @@
       document.getElementById(panelId).classList.add('active');
 
       if (panelId === 'panel-admin') renderAdminForm();
-      if (panelId === 'panel-developer') renderDevTree();
+      if (panelId === 'panel-developer') {
+        document.getElementById('dev-pass-input').value = devPassword;
+        renderDevMasterTree();
+      }
       if (panelId === 'panel-resonance') renderResonanceTree();
       if (panelId === 'panel-qr') renderQRCode();
     }
@@ -428,6 +474,13 @@
         if (input === devPassword) switchPanel('panel-developer');
         else if (input !== null) alert("❌ デベロッパーコードが違います。");
       }
+    }
+
+    function updateDevPassword() {
+      const p = document.getElementById('dev-pass-input').value.trim();
+      if (!p) { alert("パスワードを入力してください"); return; }
+      devPassword = p;
+      alert("✅ デベロッパーパスワードを更新しました（クラウド同期を押すと保存されます）");
     }
 
     function getIconMap() {
@@ -519,33 +572,155 @@
       }
     }
 
+    function renderDevMasterTree() {
+      const cat = document.getElementById('dev-category-select').value;
+      const container = document.getElementById('dev-master-container');
+      container.innerHTML = "";
+      if (!masterTrees[cat]) masterTrees[cat] = [];
+
+      function buildNodeRows(nodes, pathStr, levelName) {
+        nodes.forEach((node, idx) => {
+          const row = document.createElement('div');
+          row.className = 'master-node-row';
+          const indent = pathStr.split('.').length - 1;
+          row.style.marginLeft = (indent * 16) + "px";
+
+          const iconSrc = node.icon || DEFAULT_AVATAR;
+
+          row.innerHTML = `
+            <span class="node-level-tag">${levelName}</span>
+            <img src="${iconSrc}" class="node-icon-preview" id="icon-prev-${pathStr}.${idx}">
+            <input type="text" class="node-name-input" value="${node.name}" id="name-${pathStr}.${idx}">
+            <input type="file" accept="image/*" style="display:none" id="file-${pathStr}.${idx}" onchange="handleMasterIconUpload(event, '${pathStr}', ${idx})">
+            <button class="mini-btn" onclick="document.getElementById('file-${pathStr}.${idx}').click()">📷画像</button>
+            <button class="mini-btn" onclick="updateMasterNodeName('${pathStr}', ${idx})">編集</button>
+            <button class="mini-btn" onclick="addChildNode('${pathStr}', ${idx})">＋子追加</button>
+            <button class="mini-btn del" onclick="deleteMasterNode('${pathStr}', ${idx})">削除</button>
+          `;
+          container.appendChild(row);
+
+          if (node.children && node.children.length > 0) {
+            buildNodeRows(node.children, `${pathStr}.${idx}.children`, '【子】');
+          }
+        });
+      }
+
+      buildNodeRows(masterTrees[cat], cat, '【親】');
+    }
+
+    function getNodeByPath(pathStr) {
+      const parts = pathStr.split('.');
+      const cat = parts[0];
+      let current = masterTrees[cat];
+      for (let i = 1; i < parts.length; i++) {
+        current = current[parts[i]];
+      }
+      return current;
+    }
+
+    function updateMasterNodeName(pathStr, idx) {
+      const input = document.getElementById(`name-${pathStr}.${idx}`);
+      const target = getNodeByPath(pathStr)[idx];
+      if (input && target) {
+        target.name = input.value.trim();
+        alert(`✅ 「${target.name}」に更新しました`);
+      }
+    }
+
+    function handleMasterIconUpload(e, pathStr, idx) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const target = getNodeByPath(pathStr)[idx];
+          target.icon = evt.target.result;
+          document.getElementById(`icon-prev-${pathStr}.${idx}`).src = target.icon;
+          alert("📷 アイコン画像を更新しました！");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function addChildNode(pathStr, idx) {
+      const childName = prompt("追加する子項目の名前を入力してください:");
+      if (!childName) return;
+      const target = getNodeByPath(pathStr)[idx];
+      if (!target.children) target.children = [];
+      target.children.push({ name: childName, icon: "", children: [] });
+      renderDevMasterTree();
+    }
+
+    function addRootCategory() {
+      const name = prompt("追加する親カテゴリの名前を入力してください:");
+      if (!name) return;
+      const cat = document.getElementById('dev-category-select').value;
+      if (!masterTrees[cat]) masterTrees[cat] = [];
+      masterTrees[cat].push({ name: name, icon: "", children: [] });
+      renderDevMasterTree();
+    }
+
+    function deleteMasterNode(pathStr, idx) {
+      if (!confirm("本当にこの項目を削除しますか？")) return;
+      const parts = pathStr.split('.');
+      const cat = parts[0];
+      if (parts.length === 1) {
+        masterTrees[cat].splice(idx, 1);
+      } else {
+        const parentPath = parts.slice(0, parts.length - 1).join('.');
+        const parentNode = getNodeByPath(parentPath);
+        parentNode.splice(idx, 1);
+      }
+      renderDevMasterTree();
+    }
+
+    async function saveMasterData() {
+      try {
+        // データのクレンジング（不正なオブジェクトや未定義要素を除外して綺麗なプレーンオブジェクトにする）
+        const cleanTrees = JSON.parse(JSON.stringify(masterTrees));
+        await db.collection("system").doc("globalMaster").set({
+          trees: cleanTrees,
+          devPass: devPassword
+        });
+        alert("⚡ 3階層マスターデータをクラウドに完全同期しました！");
+      } catch (e) {
+        alert("❌ 保存失敗: " + e.message);
+      }
+    }
+
     function renderSelectableTree(containerId, treeNodes, selectedList = []) {
       const container = document.getElementById(containerId);
       container.innerHTML = "";
       if (!treeNodes) return;
+
+      function renderNodesRecursive(nodes) {
+        const grid = document.createElement('div');
+        grid.className = 'tree-tiles-grid';
+        nodes.forEach(node => {
+          const isChecked = selectedList.includes(node.name) ? "checked" : "";
+          const label = document.createElement('label');
+          label.className = 'tile-select-label';
+          label.innerHTML = `<input type="checkbox" value="${node.name}" ${isChecked}><img src="${node.icon || DEFAULT_AVATAR}"><span>${node.name}</span>`;
+          grid.appendChild(label);
+
+          if (node.children && node.children.length > 0) {
+            const subBox = document.createElement('div');
+            subBox.style.marginLeft = "10px";
+            subBox.style.width = "100%";
+            subBox.appendChild(renderNodesRecursive(node.children));
+            grid.appendChild(subBox);
+          }
+        });
+        return grid;
+      }
 
       treeNodes.forEach(rootNode => {
         const block = document.createElement('div');
         block.className = 'tree-root-block';
         const rootChecked = selectedList.includes(rootNode.name) ? "checked" : "";
         block.innerHTML = `<div class="tree-root-title"><input type="checkbox" value="${rootNode.name}" ${rootChecked}> 📁 ${rootNode.name}</div>`;
-
-        const tilesGrid = document.createElement('div');
-        tilesGrid.className = 'tree-tiles-grid';
-
-        function collectDescendants(nodes) {
-          if (!nodes) return;
-          nodes.forEach(node => {
-            const isChecked = selectedList.includes(node.name) ? "checked" : "";
-            const label = document.createElement('label');
-            label.className = 'tile-select-label';
-            label.innerHTML = `<input type="checkbox" value="${node.name}" ${isChecked}><img src="${node.icon || DEFAULT_AVATAR}"><span>${node.name}</span>`;
-            tilesGrid.appendChild(label);
-            if (node.children) collectDescendants(node.children);
-          });
+        if (rootNode.children) {
+          block.appendChild(renderNodesRecursive(rootNode.children));
         }
-        if (rootNode.children) collectDescendants(rootNode.children);
-        block.appendChild(tilesGrid);
         container.appendChild(block);
       });
     }
@@ -604,30 +779,7 @@
         switchPanel('panel-profile');
         renderProfileView();
       } catch (e) {
-        alert("❌ 保存に失敗しました。Firebaseのルール設定を確認してください。\nエラー: " + e.message);
-      }
-    }
-
-    function renderDevTree() {
-      const cat = document.getElementById('dev-category-select').value;
-      const container = document.getElementById('dev-tree-container');
-      container.innerHTML = "";
-      if (!masterTrees[cat]) masterTrees[cat] = [];
-
-      masterTrees[cat].forEach((node) => {
-        const div = document.createElement('div');
-        div.style.cssText = "padding:6px; border-bottom:1px solid #ccc; font-size:0.8rem; display:flex; justify-content:space-between; align-items:center;";
-        div.innerHTML = `<span>📁 ${node.name}</span> <span style="color:#666; font-size:0.7rem;">(クラウド管理)</span>`;
-        container.appendChild(div);
-      });
-    }
-
-    async function saveMasterData() {
-      try {
-        await db.collection("system").doc("globalMaster").set(masterTrees);
-        alert("⚡ マスターデータをクラウドに同期しました！");
-      } catch (e) {
-        alert("❌ 保存に失敗しました: " + e.message);
+        alert("❌ 保存失敗: " + e.message);
       }
     }
 
